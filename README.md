@@ -38,6 +38,12 @@ To load three invented clients: `python -m app.seed.demo` in `backend`, or `dock
 
 Before real client data goes in: serve it over https with a reverse proxy, set `COOKIE_SECURE=true`, encrypt the database disk, and schedule `scripts/backup.sh`. `scripts/restore.sh` restores into an empty database only.
 
+## Run it on one Windows computer, free
+
+`bash desktop/build_windows.sh SalesTaxApp-Windows.zip` builds a folder that needs nothing else installed: Python, PostgreSQL, Node and the app. The person extracts it and double-clicks "Start Sales Tax App". The steps for them are in `desktop/windows/READ ME FIRST.txt`. Everything listens on 127.0.0.1 only. Data is kept in `%LOCALAPPDATA%\SalesTaxApp` and backups in `Sales Tax App Backups` in the user folder.
+
+The package was tested under Wine 10, not on a real Windows computer.
+
 ## Assistant
 
 It answers from the rule library and the client's records with no outside service. If you set `ANTHROPIC_API_KEY`, free-form questions go to Claude, which can only read the same data through four lookup tools. The question and the client figures it looks up are then sent to the Claude API. The default model needs 30-day data retention on your Anthropic account. If Claude declines or cannot be reached, the built-in answer is used. Outside Docker, export the key before starting the API. Keys come from the Claude Console: https://platform.claude.com

@@ -1,0 +1,65 @@
+SALES TAX APP: HOW TO USE IT ON YOUR WINDOWS COMPUTER
+
+It is free. There is nothing to buy and nothing else to install.
+You need Windows 10 or 11 (64-bit), about 3 GB of free disk space, and
+internet access while the app loads local tax rates.
+
+
+1. INSTALL (once)
+   - Right-click the zip file and choose "Extract All".
+   - Extract to a short path such as C:\SalesTaxApp.
+   - Do not start the app from inside the zip file.
+
+2. START
+   - Open the folder and double-click "Start Sales Tax App".
+   - Windows may show a blue "Windows protected your PC" box, because
+     this app has no paid publisher certificate. If you got the zip from
+     your own project, click "More info", then "Run anyway".
+   - The first start takes a few minutes. Your browser then opens the app
+     at http://localhost:3210
+   - Keep the black window open while you work.
+
+3. FIRST SIGN-IN
+   - The first page asks for your name, email and a password. This makes
+     you the administrator. The account exists only on this computer.
+   - If you forget the password, double-click "Reset a password".
+
+4. LOCAL TAX RATES
+   - The app loads these by itself after the first start. It takes about
+     five to ten minutes. The black window says when they are ready.
+   - It loads them again when they are more than 30 days old.
+   - To load them at any time, use "Load local rates now".
+
+5. FINISH FOR THE DAY
+   - In the black window, type  stop  and press Enter.
+
+6. BACK UP
+   - The app saves a backup on the first start of each day, and keeps the
+     last 30. They are in the folder "Sales Tax App Backups" in your user
+     folder (C:\Users\your name).
+   - "Back up now" saves one at any time. These are never deleted.
+   - Copy backups to a USB stick each week. If the computer breaks, only
+     a copy kept somewhere else can bring your data back.
+   - Backups hold client data and are not password protected. Keep them
+     somewhere safe.
+   - "Restore a backup" goes back to an earlier one. Stop the app first.
+
+
+GOOD TO KNOW
+   - The app and its data stay on this computer. Other computers cannot
+     open it, so only one person can use it at a time.
+   - Client data is stored in your Windows profile, not in this folder.
+     To update the app, extract the new version to a new folder and start
+     it from there. Your data is still there.
+   - Turn on BitLocker or Device Encryption in Windows if you can, because
+     the data includes client tax details.
+   - Do not enter the same clients on two computers. They do not share.
+   - Results are guidance. A sales tax professional should review the
+     rules and results before a client acts on them.
+
+IF SOMETHING GOES WRONG
+   - Close the black window, restart the computer and start the app again.
+   - If it still fails, press the Windows key + R, paste this and press
+     Enter:   %LOCALAPPDATA%\SalesTaxApp\logs
+     Send the files in that folder with a note of what you saw. Do not
+     send any other folder.

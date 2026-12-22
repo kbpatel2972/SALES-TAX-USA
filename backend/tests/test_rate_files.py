@@ -5,12 +5,12 @@ from decimal import Decimal as D
 
 import pytest
 from openpyxl import Workbook
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 
 from app.engine.rates import calculate
 from app.engine.rules import RuleBook
 from app.models import LocalRate, RateArea, RateFile
-from app.rate_files import Source, load_streamlined, load_texas, merge_rates
+from app.rate_files import LOADERS, Source, load_streamlined, load_texas, merge_rates, stale
 
 ON = date(2026, 12, 22)
 
@@ -105,3 +105,14 @@ def test_texas_city_file(db, tmp_path):
 def test_a_missing_file_changes_nothing(db, tmp_path):
     with pytest.raises(ValueError):
         load_streamlined(db, Source(tmp_path), "ND", ON)
+
+
+def test_stale_states_are_found(db, tmp_path):
+    assert stale(db) == sorted(LOADERS)
+    f = load_streamlined(db, streamlined(tmp_path), "ND", ON)
+    assert "ND" not in stale(db) and "TX" in stale(db)
+    db.execute(delete(RateArea).where(RateArea.state == "ND"))  # a restored backup leaves the ranges out
+    assert "ND" in stale(db)
+    f.loaded_at = f.loaded_at.replace(year=2025)
+    db.flush()
+    assert "ND" in stale(db)
