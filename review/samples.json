@@ -1,0 +1,11 @@
+[
+  { "label": "Goods to Nashville", "to": { "state": "TN", "city": "Nashville", "zip": "37201" }, "category": "physical" },
+  { "label": "Food to Nashville", "to": { "state": "TN", "city": "Nashville", "zip": "37201" }, "category": "food" },
+  { "label": "Goods to Salt Lake City, exact address", "to": { "state": "UT", "city": "Salt Lake City", "zip": "84101-0958" }, "category": "physical" },
+  { "label": "Goods to Seattle, short ZIP", "to": { "state": "WA", "city": "Seattle", "zip": "98101" }, "category": "physical" },
+  { "label": "Goods to Houston", "to": { "state": "TX", "city": "Houston" }, "category": "physical" },
+  { "label": "SaaS to Houston", "to": { "state": "TX", "city": "Houston" }, "category": "saas" },
+  { "label": "Goods to Chicago", "to": { "state": "IL", "city": "Chicago", "county": "Cook" }, "category": "physical" },
+  { "label": "Goods to Denver, local rates missing", "to": { "state": "CO", "city": "Denver", "zip": "80202" }, "category": "physical" },
+  { "label": "Goods to Portland, Oregon", "to": { "state": "OR", "city": "Portland", "zip": "97201" }, "category": "physical" }
+]

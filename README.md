@@ -44,6 +44,14 @@ Before real client data goes in: serve it over https with a reverse proxy, set `
 
 The package was tested under Wine 10, not on a real Windows computer.
 
+## Make a review file
+
+`review/` turns the app's screens into one HTML file with the sample clients, for looking through the app without installing it. Start the app with a fresh database and the sample clients (`python -m app.seed.demo`), then:
+
+    cd review && npm ci
+    node record.mjs http://localhost:8000 EMAIL PASSWORD > data.json
+    node build.mjs data.json review.html
+
 ## Assistant
 
 It answers from the rule library and the client's records with no outside service. If you set `ANTHROPIC_API_KEY`, free-form questions go to Claude, which can only read the same data through four lookup tools. The question and the client figures it looks up are then sent to the Claude API. The default model needs 30-day data retention on your Anthropic account. If Claude declines or cannot be reached, the built-in answer is used. Outside Docker, export the key before starting the API. Keys come from the Claude Console: https://platform.claude.com
