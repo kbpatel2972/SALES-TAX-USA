@@ -1,0 +1,58 @@
+# Sales tax nexus, registration and compliance platform
+
+A web app for US accounting firms. For each client it works out where physical and economic nexus exists across the 50 states and DC, what has to be registered, when collection starts, which returns and payments are due, and why.
+
+Results are guidance. A qualified state and local tax professional should review them before a client acts.
+
+## Run it
+
+With Docker:
+
+    cp .env.example .env      # fill in POSTGRES_PASSWORD (letters and digits only), SECRET_KEY and SETUP_TOKEN
+    docker compose up --build
+
+Open http://localhost:3000 and create the administrator with your setup code.
+
+Without Docker you need Python 3.12+, Node 20.9+ and PostgreSQL 14+:
+
+    createdb salt
+    cd backend
+    python -m venv .venv && . .venv/bin/activate
+    pip install -r requirements.txt
+    export DATABASE_URL=postgresql+psycopg://USER:PASSWORD@localhost:5432/salt
+    export SECRET_KEY=$(openssl rand -hex 32)
+    alembic upgrade head
+    python -m app.seed.load
+    uvicorn app.main:app --port 8000
+
+    # in a second terminal
+    cd frontend && npm ci && npm run build && npm start
+
+To load three invented clients: `python -m app.seed.demo` in `backend`, or `docker compose exec api python -m app.seed.demo`.
+
+Before real client data goes in: serve it over https with a reverse proxy, set `COOKIE_SECURE=true`, encrypt the database disk, and schedule `scripts/backup.sh`. `scripts/restore.sh` restores into an empty database only.
+
+## Assistant
+
+It answers from the rule library and the client's records with no outside service. If you set `ANTHROPIC_API_KEY`, free-form questions go to Claude, which can only read the same data through four lookup tools. The question and the client figures it looks up are then sent to the Claude API. The default model needs 30-day data retention on your Anthropic account. If Claude declines or cannot be reached, the built-in answer is used. Outside Docker, export the key before starting the API. Keys come from the Claude Console: https://platform.claude.com
+
+## Tests
+
+    cd backend && pip install -r requirements-dev.txt
+    createdb salt_test
+    TEST_DATABASE_URL=postgresql+psycopg://USER:PASSWORD@localhost:5432/salt_test pytest
+
+The tests wipe that database. Its name has to end in `_test`.
+
+## Where things are
+
+| Folder | What it holds |
+| --- | --- |
+| `backend/app/engine` | Nexus tests, determination, rates, calendar, alerts, versioned rules |
+| `backend/app/seed` | The starting rule library, one file for each kind of rule |
+| `backend/app/importer.py` | Excel and CSV import, templates, validation |
+| `backend/app/reports.py` | The five reports as PDF and Excel |
+| `backend/app/routers` | The REST API, described at `/api/docs` on port 8000 |
+| `backend/migrations` | Database schema and the triggers that protect rule history and the activity log |
+| `frontend/src` | The screens (Next.js, TypeScript, Tailwind) |
+| `docs` | How results are decided, and what the rule library still lacks |

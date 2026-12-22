@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: salt
+      POSTGRES_DB: salt
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U salt"]
+      interval: 5s
+      retries: 12
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgresql+psycopg://salt:${POSTGRES_PASSWORD}@db:5432/salt
+      SECRET_KEY: ${SECRET_KEY:?set it in .env}
+      SETUP_TOKEN: ${SETUP_TOKEN:?set it in .env}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      SESSION_HOURS: ${SESSION_HOURS:-10}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-10}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  web:
+    build:
+      context: ./frontend
+      args: { API_URL: "http://api:8000" }
+    restart: unless-stopped
+    depends_on: [api]
+    ports: ["127.0.0.1:3000:3000"]
+volumes:
+  db:

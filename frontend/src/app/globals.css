@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f4f5f3, #121514);
+  --panel: light-dark(#ffffff, #1a1e1d);
+  --sunken: light-dark(#eef0ed, #141817);
+  --line: light-dark(#dde1dc, #2c3331);
+  --ink: light-dark(#16201e, #ecefed);
+  --soft: light-dark(#56625f, #a3afab);
+  --brand: light-dark(#0f4c5c, #7cc0d0);
+  --brand-ink: light-dark(#ffffff, #0b2229);
+  --brand-tint: light-dark(#e3eef0, #1c3239);
+  --rail: light-dark(#0c3a47, #0e2229);
+  --good: #0aac23;
+  --good-tint: light-dark(#e2f5e4, #15301a);
+  --good-ink: light-dark(#0a5e18, #8fdc9a);
+  --warn: #fbb315;
+  --warn-tint: light-dark(#fdf1d3, #3a2e10);
+  --warn-ink: light-dark(#6d4a00, #f5cf78);
+  --serious: #f18a59;
+  --serious-tint: light-dark(#fce7dc, #3d2417);
+  --serious-ink: light-dark(#863a12, #f5b494);
+  --bad: #dc3c3d;
+  --bad-tint: light-dark(#fbe3e3, #401c1d);
+  --bad-ink: light-dark(#94191b, #f4a3a4);
+  --review: #7a5cc4;
+  --review-tint: light-dark(#ece7f8, #2a2341);
+  --review-ink: light-dark(#4c348c, #c5b5ee);
+}
+
+@theme inline {
+  --font-sans: "Public Sans Variable", "Public Sans", system-ui, sans-serif;
+  --color-page: var(--page);
+  --color-panel: var(--panel);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-tint: var(--brand-tint);
+  --color-rail: var(--rail);
+  --color-good: var(--good);
+  --color-good-tint: var(--good-tint);
+  --color-good-ink: var(--good-ink);
+  --color-warn: var(--warn);
+  --color-warn-tint: var(--warn-tint);
+  --color-warn-ink: var(--warn-ink);
+  --color-serious: var(--serious);
+  --color-serious-tint: var(--serious-tint);
+  --color-serious-ink: var(--serious-ink);
+  --color-bad: var(--bad);
+  --color-bad-tint: var(--bad-tint);
+  --color-bad-ink: var(--bad-ink);
+  --color-review: var(--review);
+  --color-review-tint: var(--review-tint);
+  --color-review-ink: var(--review-ink);
+}
+
+@layer base {
+  body { @apply bg-page text-ink font-sans text-[15px] leading-normal antialiased; }
+  h1, h2, h3 { text-wrap: balance; }
+  a, button, input, select, textarea, summary, [tabindex] { outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--brand); }
+  table { font-variant-numeric: tabular-nums; }
+  button:not(:disabled), select, summary { cursor: pointer; }
+}
+
+@layer components {
+  .field { @apply w-full min-h-10 rounded-md border border-line bg-panel px-3 py-2 text-ink placeholder:text-soft/70; }
+  .field:user-invalid { border-color: var(--bad); }
+  .field:disabled { @apply bg-sunken text-soft; }
+  .link { @apply text-brand underline decoration-brand/35 underline-offset-3 hover:decoration-brand; }
+  .grid-table { @apply w-full border-collapse text-sm; }
+  .grid-table th { @apply border-b border-line px-2.5 py-2 text-left align-bottom font-semibold text-soft whitespace-nowrap; }
+  .grid-table td { @apply border-b border-line px-2.5 py-2.5 align-top; }
+  .grid-table tbody tr:last-child td { border-bottom: 0; }
+  .grid-table td:has(button, a[href^="/api/"]) { @apply py-1.5; }
+  .grid-table .num { @apply text-right whitespace-nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
