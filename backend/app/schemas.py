@@ -238,6 +238,7 @@ class AddressIn(In):
     state: State
     zip: Zip | None = None
     city: str | None = Field(None, max_length=120)
+    county: str | None = Field(None, max_length=120)
 
 
 class RateIn(In):

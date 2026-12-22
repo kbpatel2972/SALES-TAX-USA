@@ -1,7 +1,7 @@
 """Shared constants for the seeded rule library.
 
 Confidence:
-  VERIFIED    the value was read on a government page (state agency, statute or code) on VERIFIED_ON
+  VERIFIED    the value was read on a government page (state agency, statute or code) or in a state's own rate file on VERIFIED_ON
   SECONDARY   taken from professional publications or the Streamlined Governing Board; confirm before relying on it
   UNVERIFIED  no usable source found; the value is a placeholder an administrator must complete
 """

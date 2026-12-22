@@ -26,6 +26,15 @@ RATE_OFFICIAL = {  # read on the state's own page
     "ND": ("North Dakota Tax Commissioner", "https://www.tax.nd.gov/business/sales-and-use-tax"),
     "RI": ("Rhode Island Division of Taxation", "https://tax.ri.gov/tax-sections/sales-excise-taxes/remote-sellers"),
 }
+SST_FILES = "https://www.streamlinedsalestax.org/ratesandboundry/Rates/"
+RATE_OFFICIAL |= {st: ("State rate file published through the Streamlined Governing Board", SST_FILES)
+                  for st in "AR GA IN IA KS KY MI MN NE NJ NC OH OK TN VT WA WV WI WY".split()}
+RATE_OFFICIAL |= {  # the statewide part of the agency's own local rate list
+    "TX": ("Texas Comptroller, city rate file", "https://comptroller.texas.gov/taxes/sales/city.php"),
+    "CA": ("CDTFA, city and county rates", "https://cdtfa.ca.gov/taxes-and-fees/sales-use-tax-rates.htm"),
+    "IL": ("Illinois DOR, rate files", "https://tax.illinois.gov/research/taxrates/sales-tax-rate-machine-readable-files.html"),
+    "NY": ("New York State, Publication 718", "https://www.tax.ny.gov/pdf/publications/sales/pub718.pdf"),
+}
 RATE_HISTORY = {
     "LA": [(4.45, BASELINE, d(2024, 12, 31), S, *TF), (5, d(2025, 1, 1), None, S, *TF)],
     "SD": [(4.5, BASELINE, d(2023, 6, 30), S, *TF),

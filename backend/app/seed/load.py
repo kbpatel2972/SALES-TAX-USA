@@ -18,11 +18,8 @@ def _nexus():
             yield dict(state=st, category="ECONOMIC_NEXUS", key="", frm=r["from"], to=r["to"], conf=r["confidence"], name=r["name"], url=r["url"], notes=r["notes"] or None, value=r["value"])
 
 
-MTA = "https://comptroller.texas.gov/taxes/sales/mta.php"
 PA = "https://www.avalara.com/blog/en/north-america/2026/08/pennsylvania-changes-local-sales-tax-sourcing-rules-october-2026.html"
-LOCAL = [  # A small starter set. Load the rest by CSV from each state's own rate files.
-    ("TX", "Dallas", "city", "City of Dallas", None, "0.01", "https://comptroller.texas.gov/taxes/sales/", "UNVERIFIED"),
-    ("TX", "Dallas", "district", "Dallas MTA (DART)", "3057994", "0.01", MTA, V),
+LOCAL = [  # Pennsylvania has only two. Other states come from app.rate_files.
     ("PA", "Philadelphia", "county", "Philadelphia", None, "0.02", PA, "SECONDARY"),
     ("PA", "Pittsburgh", "county", "Allegheny County", None, "0.01", PA, "SECONDARY"),
 ]

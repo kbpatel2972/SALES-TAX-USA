@@ -29,6 +29,10 @@ Tested separately from sales. Offices, employees, warehouses and property establ
 
 Direct taxable sales times the state rate plus the average local rate recorded on the registration. A liability uploaded from the client's own tax engine, or entered from the return, takes its place. The amount due starts from the larger of liability and tax collected.
 
+## Local rates
+
+A ZIP+4 is matched to the state's boundary file and gives the exact rate. A ZIP alone gives one rate when the whole ZIP shares it, and a range when it does not. Where the state lists rates by place, the city or county is used. The app never picks one rate silently when several are possible, and it says so when nothing is loaded.
+
 ## Rules
 
 A saved version is never edited; the database refuses it. A law change adds a version with a later start date. A correction adds a version with the same start date and marks the old one as replaced. "Applied to dates from January 1, 2023" is the start of the library's look-back unless the notes give the state's own effective date.

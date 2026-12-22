@@ -203,7 +203,12 @@ def calc(client, frm, to, on=str(TODAY), category="physical", amount=100):
     return client.post("/api/rates/calculate", json={"ship_from": frm, "ship_to": to, "category": category, "amount": amount, "date": on}).json()
 
 
+LOCAL_HEAD = "state,zip,city,kind,jurisdiction,code,rate_percent,effective_from,effective_to,source_url,confidence\n"
+
+
 def test_rate_sourcing(admin):
+    rows = "".join(f"TX,,Dallas,{k},{n},,1,2023-01-01,,https://comptroller.texas.gov/,VERIFIED\n" for k, n in (("city", "Dallas"), ("district", "Dallas MTA")))
+    assert admin.post("/api/local-rates/import", files={"file": ("r.csv", (LOCAL_HEAD + rows).encode())}).json()["saved"] == 2
     tx = calc(admin, {"state": "TX", "city": "Dallas"}, {"state": "TX", "city": "Houston"})
     assert tx["sourcing"] == "ORIGIN" and tx["combined_rate"] == 0.0825 and tx["tax"] == 8.25
     remote = calc(admin, {"state": "NV", "city": "Reno"}, {"state": "TX", "city": "Houston"})
@@ -254,7 +259,7 @@ def test_database_refuses_to_rewrite_history(db):
 
 
 def test_local_rate_import_keeps_history(admin):
-    head = "state,zip,city,kind,jurisdiction,code,rate_percent,effective_from,effective_to,source_url,confidence\n"
+    head = LOCAL_HEAD
     row = "WA,98101,Seattle,city,Seattle,1726,{},{},,https://dor.wa.gov/,UNVERIFIED\n"
     up = lambda t: admin.post("/api/local-rates/import", files={"file": ("r.csv", t.encode())}).json()
     assert up(head + row.format("3.85", "2025-01-01") + "WA,9810,,city,Bad,,1,2025-01-01,,https://x.gov,VERIFIED\n") | {"errors": 0} == {"saved": 1, "rejected": 1, "errors": 0}

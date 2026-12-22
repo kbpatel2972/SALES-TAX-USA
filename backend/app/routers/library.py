@@ -15,7 +15,7 @@ from ..engine.physical import KINDS
 from ..engine.rates import calculate
 from ..engine.rules import CATEGORIES as RULE_CATEGORIES
 from ..engine.rules import RuleBook, add_version, sign_off
-from ..models import AuditLog, LocalRate, StateRule, User
+from ..models import AuditLog, LocalRate, RateFile, StateRule, User
 from ..rule_values import clean
 from ..schemas import ENTITY_TYPES, FREQUENCIES, RateIn, RuleIn
 from ..seed.common import NO_TAX, STATES
@@ -62,7 +62,8 @@ def coverage(db: Session = Depends(get_db)):
     for cat, conf, n, signed in db.execute(select(StateRule.category, StateRule.confidence, func.count(), func.count(StateRule.signed_off_by)).where(*live).group_by(StateRule.category, StateRule.confidence)):
         out[cat][conf] = n
         out[cat]["signed_off"] += signed
-    return {"categories": out, "local_rates": db.scalar(select(func.count()).select_from(LocalRate)), "last_verified": db.scalar(select(func.max(StateRule.verified_on)))}
+    return {"categories": out, "local_rates": db.scalar(select(func.count()).select_from(LocalRate)),
+            "rate_files": [columns(f) for f in db.scalars(select(RateFile).distinct(RateFile.state).order_by(RateFile.state, RateFile.id.desc()))], "last_verified": db.scalar(select(func.max(StateRule.verified_on)))}
 
 
 @router.post("/rules", status_code=201)
@@ -117,7 +118,7 @@ def import_local_rates(file: UploadFile, admin: User = Depends(admin_user), db: 
     if missing:
         raise HTTPException(422, "Missing columns: " + ", ".join(sorted(missing)))
     index: dict[tuple, list[LocalRate]] = {}
-    for r in db.scalars(select(LocalRate)):
+    for r in db.scalars(select(LocalRate).where(LocalRate.file_id.is_(None))):
         index.setdefault((r.state, r.zip, (r.city or "").lower(), r.kind, r.jurisdiction), []).append(r)
     ok, errors = 0, []
     for n, row in enumerate(reader, 2):

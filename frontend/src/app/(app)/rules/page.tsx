@@ -3,7 +3,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { RuleForm } from "@/components/rule-form";
 import { useUser } from "@/components/shell";
-import { Button, ConfidenceTag, Dialog, Empty, Field, Notice, Options, Page, Panel, Ready, SourceLine, useSubmit } from "@/components/ui";
+import { Button, ConfidenceTag, Dialog, Empty, Field, Notice, Official, Options, Page, Panel, Ready, SourceLine, useSubmit } from "@/components/ui";
 import { api, useApi, useReference } from "@/lib/api";
 import { count, day, money, pct } from "@/lib/format";
 import type { Reference, Rule } from "@/lib/types";
@@ -37,13 +37,16 @@ function HistoryDialog({ rule, onClose }: { rule: Rule; onClose: () => void }) {
   );
 }
 
-interface Coverage { categories: Record<string, { VERIFIED: number; SECONDARY: number; UNVERIFIED: number; signed_off: number }>; local_rates: number; last_verified: string | null }
+interface Coverage { categories: Record<string, { VERIFIED: number; SECONDARY: number; UNVERIFIED: number; signed_off: number }>; local_rates: number; rate_files: { id: number; state: string; name: string; url: string; rates: number; ranges: number; loaded_at: string }[]; last_verified: string | null }
 
-function LocalRates({ total, onDone }: { total: number; onDone: () => void }) {
+function LocalRates({ total, files, onDone }: { total: number; files: Coverage["rate_files"]; onDone: () => void }) {
   const [result, setResult] = useState<{ saved: number; rejected: number; errors: { row: number; message: string }[] } | null>(null);
   const { busy, error, onSubmit } = useSubmit(async (form) => { setResult(await api("/local-rates/import", { body: new FormData(form) })); form.reset(); onDone(); });
   return (
-    <Panel title="Local rates" note={`${count(total)} local rates are loaded. Any address without one shows the state rate only, with a warning.`}>
+    <Panel title="Local rates" note={`${count(total)} local rates are loaded, from official files for ${files.length} states. Any address without one shows the state rate only, with a warning.`}>
+      {files.length > 0 ? <details className="mb-5"><summary className="cursor-pointer font-semibold">Official files loaded</summary><table className="grid-table mt-2"><thead><tr><th>State</th><th>File</th><th className="num">Rates</th><th className="num">ZIP ranges</th><th>Loaded</th></tr></thead><tbody>{files.map((f) => <tr key={f.id}><td>{f.state}</td><td><Official href={f.url}>{f.name}</Official></td><td className="num">{count(f.rates)}</td><td className="num">{f.ranges ? count(f.ranges) : ""}</td><td className="whitespace-nowrap">{day(f.loaded_at.slice(0, 10))}</td></tr>)}</tbody></table></details>
+        : <Notice tone="warn" className="mb-5">The official files have not been loaded yet. The setup guide gives the command.</Notice>}
+      <p className="mb-3 text-sm text-soft">States change rates each quarter. Load the official files again before each quarter starts. Use the form below for states without one.</p>
       <form onSubmit={onSubmit} className="flex flex-wrap items-end gap-3"><Field label="CSV file" required className="min-w-60 flex-1" hint="Columns: state, zip, city, kind, jurisdiction, code, rate_percent, effective_from, effective_to, source_url, confidence. A newer rate closes the older one."><input type="file" name="file" accept=".csv" /></Field><Button type="submit" busy={busy}>Load rates</Button></form>
       {error && <Notice tone="bad" className="mt-3">{error}</Notice>}
       {result && <Notice tone={result.rejected ? "warn" : "good"} className="mt-3">{result.saved} saved, {result.rejected} rejected.{result.errors.length > 0 && <ul>{result.errors.slice(0, 20).map((e) => <li key={e.row}>Row {e.row}: {e.message}</li>)}</ul>}</Notice>}
@@ -81,7 +84,7 @@ function Rules() {
                 <td className="min-w-48"><ConfidenceTag level={r.confidence} />{r.source_url && <a className="link mt-1 block" href={r.source_url} target="_blank" rel="noreferrer">{r.source_name ?? "Source"}</a>}<span className="block text-soft">Version {r.version}, from {day(r.effective_from)}. {r.signed_off_by ? `Signed off by ${r.signed_off_by}.` : "Not signed off."}</span></td>
                 <td><span className="flex flex-wrap justify-end gap-1"><Button small kind="quiet" onClick={() => setOpen({ rule: r, mode: "history" })}>Versions</Button>{admin && <><Button small onClick={() => setOpen({ rule: r, mode: "edit" })}>Update</Button>{!r.signed_off_by && <Button small kind="quiet" onClick={async () => { await api(`/rules/${r.id}/sign-off`, { method: "POST" }); reload(); }}>Sign off</Button>}</>}</span></td></tr>))}</tbody></table>) : <Empty title="No rule in force for this selection" />; }}</Ready>
         </Panel>
-        {admin && coverage.data && <LocalRates total={coverage.data.local_rates} onDone={reload} />}
+        {admin && coverage.data && <LocalRates total={coverage.data.local_rates} files={coverage.data.rate_files} onDone={reload} />}
       </div>
       {open?.mode === "edit" && <RuleForm rule={open.rule} onDone={() => { setOpen(null); reload(); }} />}
       {open?.mode === "history" && <HistoryDialog rule={open.rule} onClose={() => setOpen(null)} />}

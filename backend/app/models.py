@@ -181,22 +181,54 @@ class StateRule(Base):
                       CheckConstraint("confidence in ('VERIFIED','SECONDARY','UNVERIFIED')", name="rule_confidence"))
 
 
+class RateFile(Base):
+    """One load of an official rate file. Kept, so the library can show what was loaded and when."""
+    __tablename__ = "rate_files"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    state: Mapped[str] = mapped_column(String(2), index=True)
+    name: Mapped[str] = mapped_column(String(300))
+    url: Mapped[str] = mapped_column(Text)
+    rates: Mapped[int] = mapped_column(Integer)
+    ranges: Mapped[int] = mapped_column(Integer, default=0)
+    loaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class RateArea(Base):
+    """Which taxing jurisdictions cover a ZIP or a ZIP+4 range, from the states' boundary files."""
+    __tablename__ = "rate_areas"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    state: Mapped[str] = mapped_column(String(2))
+    zip: Mapped[str] = mapped_column(String(5))
+    source: Mapped[str] = mapped_column(String(1))  # Z = whole ZIP, 4 = ZIP+4 range, A = worked out from address records
+    low: Mapped[int] = mapped_column(Integer)
+    high: Mapped[int] = mapped_column(Integer)
+    parts: Mapped[str] = mapped_column(Text)  # rate codes, such as "00:119,01:41000"
+    effective_from: Mapped[date] = mapped_column(Date)
+    effective_to: Mapped[date | None] = mapped_column(Date)
+    __table_args__ = (Index("ix_area_zip", "state", "zip"),)
+
+
 class LocalRate(Base):
     __tablename__ = "local_rates"
     id: Mapped[int] = mapped_column(primary_key=True)
     state: Mapped[str] = mapped_column(String(2))
     zip: Mapped[str | None] = mapped_column(String(5))
     city: Mapped[str | None] = mapped_column(String(120))
+    county: Mapped[str | None] = mapped_column(String(120))
+    # Rows with the same area are added together. Empty for rows an administrator uploaded.
+    area: Mapped[str | None] = mapped_column(String(200))
     kind: Mapped[str] = mapped_column(String(10))  # county | city | district | other
     jurisdiction: Mapped[str] = mapped_column(String(200))
     code: Mapped[str | None] = mapped_column(String(40))
     rate: Mapped[Decimal] = mapped_column(Numeric(8, 6))
+    food_rate: Mapped[Decimal | None] = mapped_column(Numeric(8, 6))  # only where the source gives one
+    file_id: Mapped[int | None] = mapped_column(ForeignKey("rate_files.id"))
     effective_from: Mapped[date] = mapped_column(Date)
     effective_to: Mapped[date | None] = mapped_column(Date)
     source_url: Mapped[str] = mapped_column(Text)
     verified_on: Mapped[date | None] = mapped_column(Date)
     confidence: Mapped[str] = mapped_column(String(12), default="UNVERIFIED")
-    __table_args__ = (Index("ix_local_zip", "state", "zip"), Index("ix_local_city", "state", "city"))
+    __table_args__ = (Index("ix_local_zip", "state", "zip"), Index("ix_local_city", "state", "city"), Index("ix_local_code", "state", "code"))
 
 
 class Registration(Base):

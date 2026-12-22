@@ -1,12 +1,12 @@
 # What the rule library holds and still lacks
 
-Checked on December 22, 2026. "Confirmed" means the value was read on a government page that day by an AI research tool. A person has not checked it. A professional should open each source and use **Sign off** in the rule library.
+Checked on December 22, 2026. "Confirmed" means the value was read on a government page, or in a state's own rate file, that day by an AI research tool. A person has not checked it. A professional should open each source and use **Sign off** in the rule library.
 
 | Rules in force | Confirmed | Secondary source | UNVERIFIED |
 | --- | --- | --- | --- |
 | Economic nexus | 45 | 2 (DC, WY) | 0 |
 | Physical nexus | 2 | 468 | 0 |
-| State rates | 4 | 47 | 0 |
+| State rates | 27 | 24 | 0 |
 | Sourcing | 1 | 46 | 0 |
 | Taxability | 0 | 587 | 280 |
 | Filing schedules | 4 | 43 | 0 |
@@ -17,7 +17,7 @@ Within confirmed economic nexus rules, single parts such as marketplace treatmen
 
 ## Gaps
 
-- **Local rates are not loaded**, apart from four sample rows (Dallas city and transit, Philadelphia, Allegheny County). Every other address with local tax shows the state rate with a warning. Load the state files in the rule library by CSV.
+- **Local rates cover 24 states from official files, plus Pennsylvania's two.** The other states with local tax are Alabama, Alaska, Arizona, Colorado, Hawaii, Idaho, Louisiana, Mississippi, Missouri, New Mexico, South Carolina and Virginia. They show the state rate with a warning until an administrator uploads rates by CSV. The Limits section below says what each file can and cannot answer.
 - Physical nexus uses general constitutional principles. State exceptions, such as trade show days, are loaded for Connecticut and Georgia only.
 - Service taxability is the weakest area: 280 entries are placeholders.
 - Annual due dates are missing where no source gave one. State holidays are not included.
@@ -25,6 +25,19 @@ Within confirmed economic nexus rules, single parts such as marketplace treatmen
 - Trailing nexus rules are not loaded. The app flags the situation for review.
 - There is no live feed of law changes. An administrator adds each change.
 - Alerts are shown in the app only. QuickBooks import is not built.
+
+## Limits of the local rate files
+
+| States | Look-up | Dates covered | Limits |
+| --- | --- | --- | --- |
+| AR, GA, IA, KS, MN, NE, NV, NC, ND, OH, OK, SD, TN, UT, VT, WA, WV, WI, WY | ZIP or ZIP+4 | From January 1, 2023 | Many ZIPs cover several rates. Without the ZIP+4 the app shows the range. Some states publish rate files only when a rate changes, so a file can be more than a year old |
+| Texas | City | From October 1, 2026 | Special districts inside a city can differ. Two listed places whose parts do not add up to the state's own total are marked UNVERIFIED |
+| California | City or county | From October 1, 2026 | Use the county for places that are not listed |
+| Illinois | City, with county where a city spans two | The rate in force and the one before it | Business districts can add more. The rate shown is the one outside them |
+| New York | County, or one of the listed cities | From March 1, 2025 | This is the state's latest list |
+| Florida | County | From January 1, 2026 | |
+
+The Utah and Nevada county rates are shown after taking out the part already in the app's statewide rate.
 
 ## Dated changes already in the library
 
