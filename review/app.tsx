@@ -125,7 +125,7 @@ function SampleSales() {
     for (const k of ["state", "city", "county", "zip"]) set(k, to[k] ?? "");
     set("category", s.category); set("amount", "100"); set("date", tape.date);
     form.requestSubmit();
-    if (innerWidth < 1024) setTimeout(() => document.querySelector("#page form")!.closest(".grid")?.lastElementChild?.scrollIntoView({ behavior: "smooth", block: "center" }), 150);
+    if (innerWidth < 1024) setTimeout(() => document.querySelector("#page form")!.closest(".grid")?.lastElementChild?.scrollIntoView({ behavior: "smooth" }), 150);
   };
   return (
     <div className="px-4 pt-5 sm:px-8">

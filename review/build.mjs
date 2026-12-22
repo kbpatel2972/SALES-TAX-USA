@@ -11,6 +11,7 @@ const need = createRequire(`${front}/package.json`);
 const [data, output] = process.argv.slice(2);
 
 const css = `${readFileSync(`${front}/src/app/globals.css`, "utf8")}\n@source "${here("./app.tsx")}";
+#page .grid > :last-child { scroll-margin-top: 4rem; }
 @media (width >= 64rem) { #root aside { top: 2rem; height: calc(100dvh - 2rem); } }`;
 const styles = await need("postcss")([need("@tailwindcss/postcss")({ base: front, optimize: true })]).process(css, { from: `${front}/src/app/globals.css` });
 const font = readFileSync(`${front}/node_modules/@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2`).toString("base64");
