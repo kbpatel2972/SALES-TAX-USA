@@ -94,6 +94,33 @@ def database_is_running(env: dict) -> bool:
     return run([pg("pg_ctl"), "-D", HOME / "database", "status"], env, "database-control.log") == 0
 
 
+def end_leftovers() -> None:
+    """Ends database processes left behind by a server that is gone. On Windows they hold its port and log, so a new one cannot start.
+    Only this app's own copy of PostgreSQL is touched, never one installed on the computer."""
+    if not WINDOWS:
+        return
+    import ctypes
+    from ctypes import wintypes
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.OpenProcess.restype = wintypes.HANDLE
+    k.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    k.QueryFullProcessImageNameW.argtypes = [wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD)]
+    k.TerminateProcess.argtypes = [wintypes.HANDLE, wintypes.UINT]
+    k.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+    k.CloseHandle.argtypes = [wintypes.HANDLE]
+    pids, used = (wintypes.DWORD * 16384)(), wintypes.DWORD()
+    k.K32EnumProcesses(pids, ctypes.sizeof(pids), ctypes.byref(used))
+    for pid in pids[:used.value // 4]:
+        process = k.OpenProcess(0x101001, False, pid)  # may end it, wait for it and read its path
+        if not process:
+            continue
+        path, size = ctypes.create_unicode_buffer(32768), wintypes.DWORD(32768)
+        if k.QueryFullProcessImageNameW(process, 0, path, ctypes.byref(size)) and path.value.lower().endswith("\\program\\postgres\\bin\\postgres.exe"):
+            k.TerminateProcess(process, 1)
+            k.WaitForSingleObject(process, 10000)
+        k.CloseHandle(process)
+
+
 def start_database(env: dict) -> bool:
     """Returns True when this call started it."""
     data = HOME / "database"
@@ -111,6 +138,7 @@ def start_database(env: dict) -> bool:
         building.rename(data)
     if database_is_running(env):
         return False
+    end_leftovers()
     must([pg("pg_ctl"), "-D", data, "-l", HOME / "logs" / "database.log", "-w", "-t", "90", "-o", f"-p {DB_PORT} -c listen_addresses=127.0.0.1", "start"], env, "database-control.log", "Starting the database",
          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))  # its own hidden console, so closing the app's window does not cut the database off mid-write
     return True
