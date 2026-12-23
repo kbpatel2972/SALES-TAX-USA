@@ -111,7 +111,8 @@ def start_database(env: dict) -> bool:
         building.rename(data)
     if database_is_running(env):
         return False
-    must([pg("pg_ctl"), "-D", data, "-l", HOME / "logs" / "database.log", "-w", "-t", "90", "-o", f"-p {DB_PORT} -c listen_addresses=127.0.0.1", "start"], env, "database-control.log", "Starting the database")
+    must([pg("pg_ctl"), "-D", data, "-l", HOME / "logs" / "database.log", "-w", "-t", "90", "-o", f"-p {DB_PORT} -c listen_addresses=127.0.0.1", "start"], env, "database-control.log", "Starting the database",
+         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))  # its own hidden console, so closing the app's window does not cut the database off mid-write
     return True
 
 
@@ -278,7 +279,7 @@ def start(env: dict) -> None:
             if time.time() > deadline:
                 raise Stop(f"The app did not start in time. Details are in {HOME / 'logs'}")
             time.sleep(0.5)
-        say(f"\nThe app is ready: {WEB}\n\nKeep this window open while you work.\nTo finish, type stop here and press Enter.")
+        say(f"\nThe app is ready: {WEB}\n\nKeep this window open while you work. You can minimise it.\nTo finish, type stop here and press Enter.")
         if not os.environ.get("SALT_NO_BROWSER"):
             webbrowser.open(WEB)
         threading.Thread(target=refresh_rates, args=(env, stopping), daemon=True).start()
